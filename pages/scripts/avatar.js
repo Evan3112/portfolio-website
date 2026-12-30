@@ -1,8 +1,21 @@
 (() => {
-  const src = new URL('../../assets/avatar.png', document.currentScript.src);
+  const base = new URL('../../assets/poses/', document.currentScript.src);
+  const pose = name => new URL(name + '.png', base).href;
+  ['wave', 'laptop', 'point'].forEach(name => new Image().src = pose(name));
+
+  const sections = {
+    home: ['wave', 'Hi there!'],
+    about: ['wave', 'A bit about me'],
+    projects: ['laptop', 'Things I have built'],
+    experience: ['point', 'Check the full timeline!'],
+    resume: ['wave', 'Grab my resume here'],
+    contact: ['wave', "Let's talk!"],
+    timeline: ['wave', 'My journey so far']
+  };
+
   const buddy = document.createElement('div');
   buddy.className = 'buddy';
-  buddy.innerHTML = `<span class="buddy-bubble">Hi there!</span><img src="${src}" alt="">`;
+  buddy.innerHTML = `<span class="buddy-bubble">Hi there!</span><img src="${pose('wave')}" alt="">`;
 
   const toggle = document.createElement('button');
   toggle.className = 'buddy-toggle';
@@ -13,44 +26,42 @@
   };
   document.body.append(buddy, toggle);
 
-  // Follow the mouse; on phones, stay in the corner
-  const corner = () => ({ x: innerWidth - 100, y: innerHeight - 150 });
-  let target = corner();
-  let { x, y } = target;
-
-  if (matchMedia('(pointer: fine)').matches) {
-    addEventListener('mousemove', e => {
-      target = {
-        x: Math.min(e.clientX + 20, innerWidth - 100),
-        y: Math.min(e.clientY + 20, innerHeight - 100)
-      };
-    });
-  }
-  addEventListener('resize', () => target = corner());
+  let current = 'home';
+  let x = innerWidth, y = 100;
 
   (function move() {
-    x += (target.x - x) * 0.08;
-    y += (target.y - y) * 0.08;
+    const section = document.getElementById(current) || document.querySelector('section');
+    const heading = section.querySelector('.heading, h1');
+
+    // Measure the heading's text, not its full-width box
+    const text = document.createRange();
+    text.selectNodeContents(heading);
+    const r = text.getBoundingClientRect();
+
+    let tx = r.right + 15;
+    let ty = r.top + r.height / 2 - buddy.offsetHeight / 2;
+
+    // No room on the right (phones): stand above the heading
+    if (tx + buddy.offsetWidth > innerWidth - 10) {
+      tx = innerWidth - buddy.offsetWidth - 10;
+      ty = r.top - buddy.offsetHeight;
+    }
+    ty = Math.max(80, Math.min(ty, innerHeight - buddy.offsetHeight - 10));
+
+    x += (tx - x) * 0.12;
+    y += (ty - y) * 0.12;
     buddy.style.transform = `translate(${x}px, ${y}px)`;
-    buddy.classList.toggle('flip', x < 180);
+    buddy.classList.toggle('flip', x + 220 < innerWidth);
     requestAnimationFrame(move);
   })();
 
-  // Say something different in each section
-  const lines = {
-    home: 'Hi there!',
-    about: 'A bit about me',
-    projects: 'Things I have built',
-    experience: 'Check the full timeline!',
-    resume: 'Grab my resume here',
-    contact: "Let's talk!",
-    timeline: 'My journey so far'
-  };
   const watcher = new IntersectionObserver(entries => {
     entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        buddy.querySelector('.buddy-bubble').textContent = lines[entry.target.id || 'timeline'];
-      }
+      if (!entry.isIntersecting) return;
+      current = entry.target.id || 'timeline';
+      const [name, line] = sections[current];
+      buddy.querySelector('img').src = pose(name);
+      buddy.querySelector('.buddy-bubble').textContent = line;
     });
   }, { rootMargin: '-50% 0px -50% 0px' });
   document.querySelectorAll('section').forEach(s => watcher.observe(s));

@@ -76,7 +76,7 @@
 
   /* Avatar Section */
   .buddy { position: fixed; top: 0; left: 0; z-index: 90; pointer-events: none; }
-  .buddy img { width: 80px; height: 80px; display: block; }
+  .buddy img { height: 130px; width: auto; display: block; }
   .buddy-bubble {
     position: absolute; bottom: 100%; right: 0; white-space: nowrap;
     background: #fff; color: #000; padding: 6px 12px;
@@ -432,3 +432,6 @@
   }
   .project-card .tags { margin: 12px 0; font-size: 0.8rem; opacity: 0.7; }
   .project-card .btn { padding: 0.5rem 1.2rem; }
+  @media (max-width: 768px) {
+    .buddy img { height: 80px; }
+  }
