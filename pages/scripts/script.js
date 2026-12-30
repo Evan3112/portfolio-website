@@ -1,101 +1,44 @@
-// ===== Menu Icon Toggle (for mobile) =====
-let menuIcon = document.querySelector('#menu-icon');
-let navbar = document.querySelector('.navbar');
-
-// ===== Scroll Sections Active Link =====
-let sections = document.querySelectorAll('section');
-let navLinks = document.querySelectorAll('header nav a');
-
-window.onscroll = () => {
-  let top = window.scrollY;
-  sections.forEach(sec => {
-    let offset = sec.offsetTop - 100;
-    let height = sec.offsetHeight;
-    let id = sec.getAttribute('id');
-
-    if (top >= offset && top < offset + height) {
-      navLinks.forEach(link => {
-        link.classList.remove('active');
-        document.querySelector('header nav a[href*=' + id + ']').classList.add('active');
-      });
-    }
-  });
-
-  // Sticky Navbar
-  let header = document.querySelector('.header');
-  header.classList.toggle('sticky', window.scrollY > 100);
-
-  // Remove toggle icon and navbar when link clicked (for mobile)
-  menuIcon.classList.remove('bx-x');
-  navbar.classList.remove('active');
-};
-
+const menuIcon = document.querySelector('#menu-icon');
+const navbar = document.querySelector('.navbar');
 
 menuIcon.onclick = () => {
   menuIcon.classList.toggle('bx-x');
   navbar.classList.toggle('active');
 };
-
-// ===== Typed.js Animation =====
-const typed = new Typed('.multiple-text', {
-  strings: ['Developer', 'Designer', 'Creator'],
-  typeSpeed: 100,
-  backSpeed: 50,
-  backDelay: 1000,
-  loop: true
+// Close the menu after tapping a link
+navbar.addEventListener('click', e => {
+  if (e.target.closest('a')) {
+    menuIcon.classList.remove('bx-x');
+    navbar.classList.remove('active');
+  }
 });
 
-// ===== Simulated Contact Form Submit Handler =====
-document.querySelector('.contact form').addEventListener('submit', function(e) {
-  e.preventDefault(); // Prevent actual form submission
-
-  // Show toast
-  const toast = document.getElementById('toast');
-  toast.classList.add('show');
-
-  // Clear inputs
-  this.reset();
-
-  // Hide after 3 seconds
-  setTimeout(() => {
-    toast.classList.remove('show');
-  }, 3000);
+// Highlight the menu link for the section on screen
+window.addEventListener('scroll', () => {
+  document.querySelectorAll('section[id]').forEach(sec => {
+    const top = sec.offsetTop - 100;
+    if (window.scrollY >= top && window.scrollY < top + sec.offsetHeight) {
+      document.querySelectorAll('.navbar a[href^="#"]').forEach(link =>
+        link.classList.toggle('active', link.getAttribute('href') === '#' + sec.id));
+    }
+  });
 });
 
-// ===== Scroll Reveal Animation =====
-ScrollReveal({
-  reset: true,
-  distance: '80px',
-  duration: 2000,
-  delay: 200
+if (window.Typed && document.querySelector('.multiple-text')) {
+  new Typed('.multiple-text', {
+    strings: ['Developer', 'Designer', 'Creator'],
+    typeSpeed: 100, backSpeed: 50, backDelay: 1000, loop: true
+  });
+}
+
+// Temporary, until Round 2
+document.querySelector('.contact form')?.addEventListener('submit', e => {
+  e.preventDefault();
+  alert("This form isn't connected yet.");
 });
 
-ScrollReveal().reveal('.project-card', { 
-  origin: 'bottom',
-  distance: '40px',
-  duration: 800,
-  delay: 100,
-  easing: 'ease-in-out',
-  reset: true,
-  interval: 200
-});
-
-// ScrollReveal({
-//   distance: '50px',
-//   duration: 1000,
-//   easing: 'ease-in-out',
-//   reset: true
-// });
-
-// ScrollReveal().reveal('.project-card', {
-//   origin: 'bottom',
-//   interval: 200
-// });
-
-ScrollReveal().reveal('.home-content, .heading', { origin: 'top' });
-ScrollReveal().reveal('.home-img, .project-card, .contact form', { origin: 'bottom', interval: 200 });
-ScrollReveal().reveal('.home-content h1, .about-img', { origin: 'left' });
-ScrollReveal().reveal('.home-content p, .about-content', { origin: 'right' });
-ScrollReveal().reveal('.exp-card', { origin: 'bottom', interval: 200 });
-ScrollReveal().reveal('.resume-card', { origin: 'bottom', interval: 200 });
-ScrollReveal().reveal('.contact form', { origin: 'bottom', distance: '60px', delay: 50 });
+if (window.ScrollReveal) {
+  const sr = ScrollReveal({ distance: '50px', duration: 900, delay: 100 });
+  sr.reveal('.home-content, .heading', { origin: 'top' });
+  sr.reveal('.home-img, .about-content, .projects-container, .exp-card, .carousel-container, .contact form', { origin: 'bottom' });
+}
