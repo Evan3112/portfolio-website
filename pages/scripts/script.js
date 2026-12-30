@@ -41,4 +41,6 @@ if (window.ScrollReveal) {
   const sr = ScrollReveal({ distance: '50px', duration: 900, delay: 100 });
   sr.reveal('.home-content, .heading', { origin: 'top' });
   sr.reveal('.home-img, .about-content, .projects-container, .exp-card, .carousel-container, .contact form', { origin: 'bottom' });
+  sr.reveal('.timeline-item:nth-child(odd)', { origin: 'left' });
+  sr.reveal('.timeline-item:nth-child(even)', { origin: 'right' });
 }

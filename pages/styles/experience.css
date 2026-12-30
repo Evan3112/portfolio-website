@@ -89,3 +89,17 @@
     font-size: 1.2rem;
   }
 }
+
+.experience-full { overflow-x: hidden; }
+
+@media (min-width: 769px) {
+  .timeline { border-left: none; padding-left: 0; }
+  .timeline::before {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 50%;
+    width: 2px; margin-left: -1px; background: #00FFFF;
+  }
+  .timeline-item { width: 50%; padding: 0 40px 0 0; }
+  .timeline-item:nth-child(even) { margin-left: 50%; padding: 0 0 0 40px; }
+  .timeline-dot { left: auto; right: -10px; }
+  .timeline-item:nth-child(even) .timeline-dot { right: auto; left: -10px; }
+}
